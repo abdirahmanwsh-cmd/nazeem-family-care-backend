@@ -13,6 +13,11 @@ def create_app():
     cors.init_app(app, resources={r"/api/*": {"origins": "*"}})
 
     from app.api.auth import auth_bp
+    from app.api.appointments import appointments_bp
+    from app.api.calls import calls_bp
+
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
+    app.register_blueprint(appointments_bp, url_prefix="/api/appointments")
+    app.register_blueprint(calls_bp, url_prefix="/api/calls")
 
     return app
