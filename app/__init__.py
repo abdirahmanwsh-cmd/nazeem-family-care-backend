@@ -17,11 +17,15 @@ def create_app():
     from app.api.calls import calls_bp
     from app.api.ai import ai_bp
     from app.api.pharmacy import pharmacy_bp
+    from app.api.prescriptions import prescriptions_bp
+    from app.api.orders import orders_bp
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(appointments_bp, url_prefix="/api/appointments")
     app.register_blueprint(calls_bp, url_prefix="/api/calls")
     app.register_blueprint(ai_bp, url_prefix="/api/ai")
     app.register_blueprint(pharmacy_bp, url_prefix="/api/pharmacy")
+    app.register_blueprint(prescriptions_bp, url_prefix="/api/prescriptions")
+    app.register_blueprint(orders_bp, url_prefix="/api/orders")
 
     return app
