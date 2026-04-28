@@ -19,6 +19,8 @@ def create_app():
     from app.api.pharmacy import pharmacy_bp
     from app.api.prescriptions import prescriptions_bp
     from app.api.orders import orders_bp
+    from app.api.payments import payments_bp
+    from app.api.admin import admin_bp
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(appointments_bp, url_prefix="/api/appointments")
@@ -27,5 +29,7 @@ def create_app():
     app.register_blueprint(pharmacy_bp, url_prefix="/api/pharmacy")
     app.register_blueprint(prescriptions_bp, url_prefix="/api/prescriptions")
     app.register_blueprint(orders_bp, url_prefix="/api/orders")
+    app.register_blueprint(payments_bp, url_prefix="/api/payments")
+    app.register_blueprint(admin_bp, url_prefix="/api/admin")
 
     return app
