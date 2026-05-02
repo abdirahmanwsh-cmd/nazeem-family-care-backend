@@ -12,11 +12,25 @@ def get_medicines():
     return jsonify([m.to_dict() for m in medicines]), 200
 
 
+@pharmacy_bp.get("/categories")
+def get_categories():
+    results = db.session.query(Medicine.category).distinct().order_by(Medicine.category).all()
+    categories = [r[0] for r in results if r[0]]
+    return jsonify(categories), 200
+
+
 @pharmacy_bp.get("/search")
 def search_medicines():
     q = request.args.get("q", "").lower()
-    results = Medicine.query.filter(Medicine.name.ilike(f"%{q}%")).all()
-    return jsonify([m.to_dict() for m in results]), 200
+    category = request.args.get("category", "")
+
+    query = Medicine.query
+    if q:
+        query = query.filter(Medicine.name.ilike(f"%{q}%"))
+    if category:
+        query = query.filter(Medicine.category == category)
+
+    return jsonify([m.to_dict() for m in query.all()]), 200
 
 
 @pharmacy_bp.post("/")
