@@ -7,27 +7,54 @@ from app.api.payments import payments_bp
 from app.api.payments.mpesa import stk_push
 
 
+def extract_payment_payload():
+    data = request.get_json(silent=True)
+    if isinstance(data, dict):
+        return data
+
+    if request.form:
+        if hasattr(request.form, "to_dict"):
+            return request.form.to_dict()
+        return dict(request.form)
+
+    return {}
+
+
 @payments_bp.post("/stk-push")
 @jwt_required()
 def initiate_payment():
     patient_id = int(get_jwt_identity())
-    data = request.get_json()
+    data = extract_payment_payload()
 
     order_id = data.get("order_id")
     phone_number = data.get("phone_number")
     amount = data.get("amount")
 
-    if not all([phone_number, amount]):
+    if not phone_number or amount in (None, ""):
         return jsonify({"error": "phone_number and amount are required"}), 400
+
+    try:
+        amount_value = int(float(amount))
+    except (TypeError, ValueError):
+        return jsonify({"error": "amount must be a valid number"}), 400
+
+    if amount_value <= 0:
+        return jsonify({"error": "amount must be greater than zero"}), 400
+
+    if order_id not in (None, ""):
+        try:
+            order_id = int(order_id)
+        except (TypeError, ValueError):
+            return jsonify({"error": "order_id must be a valid number"}), 400
 
     # if tied to an order, verify it belongs to the patient
     if order_id:
         order = Order.query.get(order_id)
         if not order or order.patient_id != patient_id:
             return jsonify({"error": "Order not found"}), 404
-        amount = order.total
+        amount_value = int(order.total)
 
-    result = stk_push(phone_number, amount, order_id or "direct")
+    result = stk_push(phone_number, amount_value, order_id or "direct")
 
     if "CheckoutRequestID" not in result:
         return jsonify({"error": "STK push failed", "details": result}), 502
@@ -35,7 +62,7 @@ def initiate_payment():
     payment = Payment(
         patient_id=patient_id,
         order_id=order_id,
-        amount=amount,
+        amount=amount_value,
         phone_number=phone_number,
         checkout_request_id=result["CheckoutRequestID"],
     )

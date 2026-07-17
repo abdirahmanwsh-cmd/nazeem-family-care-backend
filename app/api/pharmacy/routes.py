@@ -26,7 +26,12 @@ def search_medicines():
 
     query = Medicine.query
     if q:
-        query = query.filter(Medicine.name.ilike(f"%{q}%"))
+        query = query.filter(
+            db.or_(
+                Medicine.name.ilike(f"%{q}%"),
+                Medicine.category.ilike(f"%{q}%"),
+            )
+        )
     if category:
         query = query.filter(Medicine.category == category)
 
